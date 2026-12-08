@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fff5df"/><stop offset="1" stop-color="#e7d6b7"/></linearGradient></defs>
+<rect width="512" height="512" rx="72" fill="#173d2b"/><rect x="22" y="22" width="468" height="468" rx="58" fill="url(#bg)" stroke="#173d2b" stroke-width="12"/>
+<path d="M310 85h130v180H310z" fill="#83b9e8"/><path d="M315 260V165h28v-35h27v35h28v-55h28v55h22v95" fill="#e9ddc7" stroke="#8c785a" stroke-width="6"/>
+<path d="M315 260v-70h22v-25h20v25h24v-42h20v42h22v-25h20v95" fill="none" stroke="#8c785a" stroke-width="8"/>
+<path d="M55 315Q45 210 113 123Q170 53 259 91Q318 117 322 202Q327 275 269 330Z" fill="#fffdf5" stroke="#c6b99f" stroke-width="7"/>
+<path d="M83 146Q91 62 205 52Q283 51 310 113Q260 137 204 128Q145 124 83 146" fill="#5c4937" stroke="#332c25" stroke-width="8"/>
+<path d="M95 115q62-70 170-46" fill="none" stroke="#a98a60" stroke-width="12" stroke-linecap="round"/>
+<ellipse cx="176" cy="183" rx="25" ry="33" fill="#fff"/><ellipse cx="178" cy="184" rx="14" ry="22" fill="#4a3325"/><circle cx="182" cy="175" r="6" fill="#fff"/>
+<path d="M204 209q48-34 90-7q-25 46-90 7" fill="#eaa21e" stroke="#a66c13" stroke-width="5"/>
+<path d="M165 210q45-18 83-6" fill="none" stroke="#2e2925" stroke-width="8"/><rect x="132" y="181" width="76" height="43" rx="18" fill="none" stroke="#2b2925" stroke-width="7"/><rect x="211" y="179" width="72" height="42" rx="18" fill="none" stroke="#2b2925" stroke-width="7"/><path d="M207 197h6" stroke="#2b2925" stroke-width="6"/>
+<path d="M77 273q65-38 121 8l-24 77-113-20z" fill="#9d3028"/>
+<path d="M130 300h326v153H130z" fill="#fff8e9" stroke="#b8a88c" stroke-width="7" transform="rotate(-5 290 376)"/>
+<text x="286" y="350" font-family="Georgia,serif" font-size="48" font-weight="bold" font-style="italic" text-anchor="middle" fill="#173d2b">Le Canard</text><text x="286" y="398" font-family="Georgia,serif" font-size="54" font-weight="bold" font-style="italic" text-anchor="middle" fill="#173d2b">d'Olive</text>
+<path d="M158 415q115-25 250-4" stroke="#a9342c" stroke-width="10" fill="none" stroke-linecap="round"/>
+<text x="256" y="470" font-family="Georgia,serif" font-size="24" font-style="italic" font-weight="bold" text-anchor="middle" fill="#fff2d7">L'actualité du jour</text>
+</svg>
