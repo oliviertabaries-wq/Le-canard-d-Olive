@@ -1,0 +1,60 @@
+name: Générer le PDF du Canard d'Olive
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "logo-canard-hd.jpg"
+      - ".github/workflows/build-pdf.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: canard-pdf
+  cancel-in-progress: true
+
+jobs:
+  build-pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le site
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Installer Node et Chromium
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+
+      - name: Générer le PDF A4
+        run: |
+          mkdir -p pdf
+          node --input-type=module <<'EOF'
+          import { chromium } from 'playwright';
+          import { pathToFileURL } from 'node:url';
+          import { resolve } from 'node:path';
+          const browser = await chromium.launch({headless:true});
+          const page = await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
+          await page.goto(pathToFileURL(resolve('index.html')).href,{waitUntil:'networkidle'});
+          await page.pdf({path:'pdf/edition-du-jour.pdf',format:'A4',printBackground:true,preferCSSPageSize:true,displayHeaderFooter:true,headerTemplate:'<div></div>',footerTemplate:'<div style="font-size:8px;width:100%;text-align:center;color:#666">Le Canard d’Olive · <span class="pageNumber"></span> / <span class="totalPages"></span></div>',margin:{top:'14mm',bottom:'18mm',left:'14mm',right:'14mm'}});
+          await browser.close();
+          EOF
+
+      - name: Publier le PDF sur GitHub Pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pdf/edition-du-jour.pdf
+          if git diff --cached --quiet; then
+            echo "PDF inchangé"
+          else
+            git commit -m "Générer le PDF du journal"
+            git push origin main
+          fi
