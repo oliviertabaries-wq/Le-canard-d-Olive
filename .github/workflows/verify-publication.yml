@@ -39,6 +39,11 @@ jobs:
               if(broken.length) throw new Error(label+' : liens internes sans destination : '+[...new Set(broken)].join(', '));
             };
             await checkAnchors('Accueil');
+            const detailLinks=await page.locator('a[href*="editions/2026-12-11.html#"]').count();
+            if(detailLinks<10) throw new Error('Les liens de la une vers les articles détaillés sont insuffisants : '+detailLinks);
+            await page.waitForFunction(()=>['.hero-main img','.side-lead img'].every(sel=>{const e=document.querySelector(sel);return e&&e.complete&&e.naturalWidth>0;}),{timeout:20000});
+            const coverPhotos=await page.locator('.hero-main img,.side-lead img').evaluateAll(es=>es.map(e=>({src:e.currentSrc,width:e.naturalWidth})));
+            if(coverPhotos.length<2||coverPhotos.some(x=>x.width===0)) throw new Error('Photographies principales non chargées : '+JSON.stringify(coverPhotos));
             if(!(await page.locator('article').count())) throw new Error('L’édition complète ne s’affiche pas directement sur la page d’accueil.');
             // La page d’accueil EST l’édition : aucune étape de clic sur un lien intermédiaire.
             for (const selector of ['img.brand','img.crest']) {
