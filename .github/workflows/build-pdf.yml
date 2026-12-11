@@ -6,6 +6,8 @@ on:
     paths:
       - "index.html"
       - "logo-canard-hd.jpg"
+      - "blason-nimes-final.jpg"
+      - "editions/**"
       - ".github/workflows/build-pdf.yml"
   workflow_dispatch:
 
