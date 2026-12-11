@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 270" role="img" aria-labelledby="title desc">
+<title id="title">Armoiries de Nîmes</title><desc id="desc">Bouclier rouge bordé d'or, palmier doré et crocodile enchaîné, avec l'inscription NIM.ES.</desc>
+<defs><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe59a"/><stop offset=".48" stop-color="#d9a83f"/><stop offset="1" stop-color="#9f6b1c"/></linearGradient><linearGradient id="red" x2="0" y2="1"><stop stop-color="#b51d2a"/><stop offset="1" stop-color="#7d111c"/></linearGradient></defs>
+<path d="M18 12H222V166Q220 225 120 258Q20 225 18 166Z" fill="url(#gold)" stroke="#754b19" stroke-width="4"/>
+<path d="M27 21H213V164Q210 216 120 246Q30 216 27 164Z" fill="url(#red)" stroke="#f5d477" stroke-width="3"/>
+<g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+<path d="M119 157Q121 108 118 65" stroke-width="8"/>
+<path d="M118 70Q73 35 48 48Q75 52 96 77Q60 64 42 79Q78 77 103 91Q70 91 56 109Q91 99 112 106" stroke-width="7"/>
+<path d="M119 70Q145 34 190 44Q158 56 139 78Q177 62 199 78Q162 77 136 94Q174 89 187 107Q151 100 126 109" stroke-width="7"/>
+<path d="M118 66Q103 27 78 24Q101 48 112 74M121 66Q140 24 164 24Q139 48 126 76" stroke-width="6"/>
+<path d="M118 154Q88 140 70 151M120 151Q151 137 171 150" stroke-width="4"/>
+</g>
+<g fill="url(#gold)" stroke="#754b19" stroke-width="2">
+<path d="M48 185Q66 174 86 180L112 177Q133 170 153 180L172 181L193 174L210 179L203 188L184 191L176 201L155 202L144 213L123 210L108 218L89 210L73 212L62 203L46 202L36 194Z"/>
+<path d="M47 187L22 177L42 196L61 199Z"/>
+<path d="M194 179L216 169L209 185L195 190Z"/>
+<path d="M79 204L73 220L82 220L91 207M139 204L145 220L154 219L151 201" />
+<path d="M190 183L202 177L215 180L209 190L197 192Z"/>
+<circle cx="205" cy="182" r="2.5" fill="#4a2d13" stroke="none"/>
+</g>
+<path d="M120 145Q138 159 158 162Q174 165 186 177" fill="none" stroke="#f6d77b" stroke-width="3" stroke-dasharray="4 4"/>
+<path d="M31 226Q120 259 209 226" fill="none" stroke="#f7dc8a" stroke-width="2"/>
+<text x="120" y="239" font-family="Georgia,serif" font-size="17" font-weight="bold" text-anchor="middle" fill="#fff0bd" letter-spacing="2">NIM.ES</text>
+</svg>
