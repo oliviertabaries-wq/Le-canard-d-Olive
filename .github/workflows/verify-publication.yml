@@ -39,8 +39,13 @@ jobs:
               if(broken.length) throw new Error(label+' : liens internes sans destination : '+[...new Set(broken)].join(', '));
             };
             await checkAnchors('Accueil');
-            const detailLinks=await page.locator('a[href*="editions/2026-12-11.html#"]').count();
+            const detailLinks=await page.locator('a[href*="articles/2026-12-11.html#"]').count();
             if(detailLinks<10) throw new Error('Les liens de la une vers les articles détaillés sont insuffisants : '+detailLinks);
+            const firstArticle=await page.locator('a[href*="articles/2026-12-11.html#"]').first().getAttribute('href');
+            const articleResponse=await page.request.get(new URL(firstArticle,base).href);
+            if(!articleResponse.ok()) throw new Error('Page article inaccessible : HTTP '+articleResponse.status());
+            const oldShortcut=await page.request.get(new URL('editions/2026-12-11.html',base).href,{maxRedirects:5});
+            if(!oldShortcut.ok()) throw new Error('Ancien raccourci ne redirige pas vers la une : HTTP '+oldShortcut.status());
             await page.waitForFunction(()=>['.lead-photo img','.local img'].every(sel=>{const e=document.querySelector(sel);return e&&e.complete&&e.naturalWidth>0;}),{timeout:20000});
             const coverPhotos=await page.locator('.lead-photo img,.local img').evaluateAll(es=>es.map(e=>({src:e.currentSrc,width:e.naturalWidth})));
             if(coverPhotos.length<2||coverPhotos.some(x=>x.width===0)) throw new Error('Photographies principales non chargées : '+JSON.stringify(coverPhotos));
