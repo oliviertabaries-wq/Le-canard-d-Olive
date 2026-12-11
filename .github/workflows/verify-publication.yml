@@ -30,8 +30,10 @@ jobs:
             const page=await browser.newPage({viewport:{width:390,height:844}});
             const errors=[];
             page.on('pageerror',e=>errors.push(e.message));
-            const response=await page.goto(base,{waitUntil:'networkidle',timeout:45000});
+            const response=await page.goto(base+'?controle='+Date.now(),{waitUntil:'networkidle',timeout:45000});
             if(!response?.ok()) throw new Error('Accueil HTTP '+response?.status());
+            const homepageText=await page.locator('body').innerText();
+            if(!/Lecornu échappe aux deux motions de censure/i.test(homepageText)||!(/125 voix/.test(homepageText)&&/172 voix/.test(homepageText)&&/288/.test(homepageText))) throw new Error('La page publique ne contient pas la dernière actualisation éditoriale (résultats 125/172/288).');
             const checkAnchors=async(label)=>{
               const broken=await page.locator('a[href^="#"]').evaluateAll(links=>links.map(a=>a.getAttribute('href').slice(1)).filter(id=>id&&!document.getElementById(id)));
               if(broken.length) throw new Error(label+' : liens internes sans destination : '+[...new Set(broken)].join(', '));
@@ -45,6 +47,8 @@ jobs:
             await page.waitForLoadState('networkidle');
             if(page.url()!==expected) throw new Error('Le clic ne mène pas à l’édition : '+page.url()+' (attendu '+expected+')');
             if(!(await page.locator('article').count())) throw new Error('Articles de l’édition absents');
+            const editionText=await page.locator('body').innerText();
+            if(!/Lecornu échappe aux deux motions de censure/i.test(editionText)||!(/125 voix/.test(editionText)&&/172 voix/.test(editionText)&&/288/.test(editionText))) throw new Error('L’édition archivée ne contient pas les résultats actualisés (125/172/288).');
             await checkAnchors('Édition HTML');
             await page.getByRole('link',{name:/Retour à la une/}).click();
             await page.waitForLoadState('networkidle');
