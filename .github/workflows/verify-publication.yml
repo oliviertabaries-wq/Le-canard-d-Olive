@@ -19,7 +19,7 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Tester navigation et affichage dans Chromium
+      - name: Tester navigation, liens, images et PDF dans Chromium
         run: |
           mkdir -p test-results
           node --input-type=module <<'EOF'
@@ -32,24 +32,38 @@ jobs:
             page.on('pageerror',e=>errors.push(e.message));
             const response=await page.goto(base,{waitUntil:'networkidle',timeout:45000});
             if(!response?.ok()) throw new Error('Accueil HTTP '+response?.status());
+            const checkAnchors=async(label)=>{
+              const broken=await page.locator('a[href^="#"]').evaluateAll(links=>links.map(a=>a.getAttribute('href').slice(1)).filter(id=>id&&!document.getElementById(id)));
+              if(broken.length) throw new Error(label+' : liens internes sans destination : '+[...new Set(broken)].join(', '));
+            };
+            await checkAnchors('Accueil');
             const link=page.getByRole('link',{name:/Ouvrir l’édition HTML complète/});
+            const href=await link.getAttribute('href');
+            if(!href) throw new Error('Lien vers l’édition HTML absent');
+            const expected=new URL(href,base).href;
             await link.click();
-            await page.waitForTimeout(2500);
-            if(!page.url().includes('/editions/2026-12-11.html')) throw new Error('Le clic ne mène pas à l’édition : '+page.url());
-            if(!(await page.locator('body').innerText()).includes('Budget 2027')) throw new Error('Contenu de l’édition absent');
+            await page.waitForLoadState('networkidle');
+            if(page.url()!==expected) throw new Error('Le clic ne mène pas à l’édition : '+page.url()+' (attendu '+expected+')');
+            if(!(await page.locator('article').count())) throw new Error('Articles de l’édition absents');
+            await checkAnchors('Édition HTML');
             await page.getByRole('link',{name:/Retour à la une/}).click();
-            await page.waitForTimeout(1500);
-            if(!page.url().includes('/Le-canard-d-Olive/')) throw new Error('Le retour à la une échoue : '+page.url());
-            const crest=page.locator('img.crest');
-            const m=await crest.evaluate(e=>({src:e.currentSrc,naturalWidth:e.naturalWidth,naturalHeight:e.naturalHeight,renderedWidth:e.getBoundingClientRect().width,renderedHeight:e.getBoundingClientRect().height,complete:e.complete}));
-            if(!m.complete||!m.naturalWidth) throw new Error('Image blason non chargée : '+JSON.stringify(m));
+            await page.waitForLoadState('networkidle');
+            if(!page.url().startsWith(base)) throw new Error('Le retour à la une échoue : '+page.url());
+            for (const selector of ['img.brand','img.crest']) {
+              const m=await page.locator(selector).evaluate(e=>({src:e.currentSrc,naturalWidth:e.naturalWidth,naturalHeight:e.naturalHeight,complete:e.complete}));
+              if(!m.complete||!m.naturalWidth) throw new Error('Image non chargée '+selector+' : '+JSON.stringify(m));
+            }
+            const pdfLink=page.getByRole('link',{name:/Télécharger le PDF du jour/});
+            if(!(await pdfLink.count())) throw new Error('Lien de téléchargement PDF absent de la une');
+            const pdf=await page.request.get(new URL('pdf/edition-du-jour.pdf',base).href);
+            const bytes=await pdf.body();
+            if(!pdf.ok()||!(pdf.headers()['content-type']||'').includes('pdf')||bytes.subarray(0,5).toString()!=='%PDF-') throw new Error('PDF inaccessible ou invalide : HTTP '+pdf.status());
             await page.screenshot({path:'test-results/mobile.png',fullPage:true});
-            const pdf=await page.request.get(base+'pdf/edition-du-jour.pdf');
-            if(!pdf.ok()||!(pdf.headers()['content-type']||'').includes('pdf')) throw new Error('PDF inaccessible : '+pdf.status());
             const desktop=await browser.newPage({viewport:{width:1440,height:1000}});
             await desktop.goto(base,{waitUntil:'networkidle'});
             await desktop.screenshot({path:'test-results/desktop.png',fullPage:true});
-            console.log(JSON.stringify({navigation:'OK aller-retour',crest:m,pdf:pdf.status(),javascriptErrors:errors},null,2));
+            if(errors.length) throw new Error('Erreurs JavaScript : '+errors.join(' | '));
+            console.log(JSON.stringify({navigation:'OK aller-retour',internalLinks:'OK accueil + édition',images:'logo + blason OK',pdf:{status:pdf.status(),signature:'%PDF-'},javascriptErrors:errors},null,2));
           } finally { await browser.close(); }
           EOF
       - name: Publier les captures
