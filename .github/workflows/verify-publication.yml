@@ -32,8 +32,8 @@ jobs:
             page.on('pageerror',e=>errors.push(e.message));
             const response=await page.goto(base+'?controle='+Date.now(),{waitUntil:'networkidle',timeout:45000});
             if(!response?.ok()) throw new Error('Accueil HTTP '+response?.status());
+            await page.waitForFunction(()=>{const t=document.body.innerText;return /Lecornu échappe aux deux motions de censure/i.test(t)&&/125 voix/.test(t)&&/172 voix/.test(t)&&/288/.test(t);},null,{timeout:180000,polling:3000});
             const homepageText=await page.locator('body').innerText();
-            if(!/Lecornu échappe aux deux motions de censure/i.test(homepageText)||!(/125 voix/.test(homepageText)&&/172 voix/.test(homepageText)&&/288/.test(homepageText))) throw new Error('La page publique ne contient pas la dernière actualisation éditoriale (résultats 125/172/288).');
             const checkAnchors=async(label)=>{
               const broken=await page.locator('a[href^="#"]').evaluateAll(links=>links.map(a=>a.getAttribute('href').slice(1)).filter(id=>id&&!document.getElementById(id)));
               if(broken.length) throw new Error(label+' : liens internes sans destination : '+[...new Set(broken)].join(', '));
