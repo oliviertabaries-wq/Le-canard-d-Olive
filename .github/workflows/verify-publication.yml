@@ -1,0 +1,50 @@
+name: Vérifier la publication du Canard
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canard-publication-check
+  cancel-in-progress: false
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Attendre et contrôler la page publique
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://oliviertabaries-wq.github.io/Le-canard-d-Olive"
+          fetch_ok() {
+            local url="$1"
+            for attempt in $(seq 1 18); do
+              if curl --fail --silent --show-error --location "$url" -o /tmp/page-check 2>/dev/null; then
+                return 0
+              fi
+              echo "Essai $attempt/18 : $url pas encore disponible"
+              sleep 10
+            done
+            echo "ÉCHEC HTTP : $url"
+            return 1
+          }
+          fetch_ok "$BASE/"
+          grep -q "Le Canard d’Olive" /tmp/page-check
+          grep -q 'blason-nimes-final.jpg' /tmp/page-check
+          grep -q 'Télécharger le PDF du jour' /tmp/page-check
+          EDITION_PATH="$(grep -oE 'href="\./editions/[^"]+\.html"' /tmp/page-check | head -n1 | sed 's/^href="\.//;s/"$//')"
+          test -n "$EDITION_PATH"
+          fetch_ok "$BASE$EDITION_PATH"
+          grep -q "Le Canard d’Olive" /tmp/page-check
+          fetch_ok "$BASE/blason-nimes-final.jpg"
+          test -s /tmp/page-check
+          fetch_ok "$BASE/logo-canard-hd.jpg"
+          test -s /tmp/page-check
+          fetch_ok "$BASE/pdf/edition-du-jour.pdf"
+          file /tmp/page-check | grep -qi 'PDF document'
+          echo "SUCCÈS : accueil, édition HTML, blason, logo et PDF répondent publiquement."
