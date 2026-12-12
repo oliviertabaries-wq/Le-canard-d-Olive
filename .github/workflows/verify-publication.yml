@@ -32,7 +32,7 @@ jobs:
               const response=await page.goto(base+'?check='+Date.now(),{waitUntil:'networkidle',timeout:45000});
               if(!response?.ok()) throw new Error('Accueil HTTP '+response?.status());
               await page.getByText('Samedi 12 décembre 2026',{exact:false}).first().waitFor({state:'visible',timeout:10000});
-              await page.getByRole('heading',{name:/Budget de la Sécurité sociale/}).waitFor({state:'visible'});
+              await page.getByRole('heading',{name:/PLFSS 2027 : le bras de fer continue/}).waitFor({state:'visible'});
             await page.getByText('Saint Corentin',{exact:true}).waitFor({state:'visible'});
               await page.getByRole('link',{name:/France/}).first().click();
               await page.waitForURL(/#france$/);
@@ -40,6 +40,14 @@ jobs:
               for(const id of ['france','nimes','europe','international','economie','culture','taurine','decouverte','regard','meteo','horoscope','edition-complete','sommaire']){
                 if(await page.locator('#'+id).count()!==1) throw new Error('Destination manquante ou dupliquée : '+id);
               }
+              const grids=await page.evaluate(()=>Object.fromEntries(['.top','.tiles','.features','.bottom'].map(s=>{const e=document.querySelector(s);return [s,e?{columns:getComputedStyle(e).gridTemplateColumns.split(' ').length,display:getComputedStyle(e).display}:null]})));
+              if(!grids['.top']||grids['.top'].columns!==2) throw new Error('La manchette mobile doit rester en deux colonnes : '+JSON.stringify(grids));
+              if(!grids['.tiles']||grids['.tiles'].columns!==4) throw new Error('Les quatre actualités doivent rester en quatre colonnes sur mobile : '+JSON.stringify(grids));
+              if(!grids['.features']||grids['.features'].columns!==3) throw new Error('Les trois blocs éditoriaux doivent rester en trois colonnes : '+JSON.stringify(grids));
+              if(!grids['.bottom']||grids['.bottom'].columns!==5) throw new Error('Le bandeau inférieur doit rester en cinq colonnes : '+JSON.stringify(grids));
+              const frontImages=await page.locator('.front img').evaluateAll(es=>es.map(e=>({alt:e.alt,src:e.currentSrc,w:e.naturalWidth,complete:e.complete})));
+              const broken=frontImages.filter(x=>!x.complete||x.w===0);
+              if(broken.length) throw new Error('Photos de la une non chargées : '+JSON.stringify(broken));
               for(const selector of ['img.logo','img.crest']){
                 const m=await page.locator(selector).evaluate(e=>({src:e.currentSrc,w:e.naturalWidth,h:e.naturalHeight,complete:e.complete}));
                 if(!m.complete||!m.w||!m.h) throw new Error('Image non chargée '+selector+' '+JSON.stringify(m));
