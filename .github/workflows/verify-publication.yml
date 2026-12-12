@@ -32,7 +32,7 @@ jobs:
               const response=await page.goto(base+'?check='+Date.now(),{waitUntil:'networkidle',timeout:45000});
               if(!response?.ok()) throw new Error('Accueil HTTP '+response?.status());
               await page.getByText('Samedi 12 décembre 2026',{exact:false}).first().waitFor({state:'visible',timeout:10000});
-              await page.getByRole('heading',{name:/Budget de la Sécurité sociale/}).waitFor({state:'visible'});
+              await page.getByRole('heading',{name:/Budget de la Sécurité sociale/}).waitFor({state:'visible'});\n            await page.getByText('Saint Corentin',{exact:true}).waitFor({state:'visible'});
               await page.getByRole('link',{name:/France/}).first().click();
               await page.waitForURL(/#france$/);
               if(!(await page.locator('#france').innerText()).includes('14 décembre')) throw new Error('Ancre France sans contenu attendu');
