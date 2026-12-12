@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#183c2b"><meta name="description" content="Le Canard d’Olive, la une illustrée de l’actualité française, européenne, méditerranéenne, nîmoise et gardoise."><title>Le Canard d’Olive — La une du vendredi 11 décembre 2026</title><link rel="icon" href="./logo-canard-hd.jpg">
+<style>
+:root{--g:#183d2d;--r:#a42e2e;--gold:#d8aa55;--b:#245f82;--o:#75843e;--p:#705087;--paper:#fffdf6;--ink:#191a16;--line:#cfc3a9}
+*{box-sizing:border-box}body{margin:0;background:#d6cdbb;color:var(--ink);font:16px/1.25 Georgia,'Times New Roman',serif}a{color:inherit;text-decoration:none}.paper{max-width:1540px;margin:auto;background:var(--paper);box-shadow:0 6px 30px #493b2838}
+.mast{display:grid;grid-template-columns:220px 1fr 240px;align-items:center;gap:12px;min-height:145px;padding:8px 18px;background:linear-gradient(100deg,#fffdf4,#f8f2e5 60%,#e6edda);border-bottom:5px solid var(--g)}.logo{width:100%;height:125px;object-fit:contain;object-position:left}.brand{text-align:center}.brand h1{font-size:clamp(42px,5.6vw,82px);line-height:.86;letter-spacing:-.055em;font-style:italic;color:var(--g);margin:0;white-space:nowrap}.brand p{font-size:clamp(17px,2vw,27px);font-style:italic;color:var(--r);margin:8px 0 0}.place{display:flex;align-items:center;justify-content:flex-end;gap:9px;font-weight:bold;font-size:19px}.crest{width:68px;height:68px;object-fit:contain;background:#fff;border:1px solid #d5c49c;padding:3px}.cross{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#a52328;color:#f5cf54;font-size:30px;border:3px solid #d5a74d}
+.meta{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:18px;padding:9px 18px;background:#f4eddd;border-bottom:1px solid var(--gold);font-weight:bold;font-size:13px}.nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 14px;text-transform:uppercase}.nav a:hover{color:var(--r);text-decoration:underline}
+.front{padding:14px}.top{display:grid;grid-template-columns:minmax(0,2fr) minmax(330px,1fr);gap:12px}.lead{border:1px solid var(--line);background:#fffaf0;min-width:0}.lead-copy{padding:8px 13px 10px}.tag{display:inline-block;padding:5px 13px;color:white;background:var(--r);font-weight:bold;font-size:16px;text-transform:uppercase}.lead h2{font-size:clamp(38px,4.7vw,72px);line-height:.88;letter-spacing:-.045em;margin:8px 0 7px}.deck{font-size:clamp(17px,1.8vw,25px);font-style:italic;font-weight:bold;line-height:1.04;margin:0 0 9px}.pageno{display:inline-block;background:var(--r);color:white;padding:2px 8px;font-size:13px;font-weight:bold;float:right}.lead-photo{position:relative;height:270px;overflow:hidden;background:#d7dfd1}.lead-photo img{width:100%;height:100%;object-fit:cover;display:block}.caption{position:absolute;bottom:0;left:0;padding:5px 10px;background:#172b22d9;color:white;font:11px Arial}
+.side{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px}.local{position:relative;min-height:260px;overflow:hidden;border:1px solid var(--line);background:#304d3c}.local img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;filter:brightness(.76)}.local-copy{position:absolute;bottom:0;left:0;right:0;padding:10px 14px 12px;color:#fff;background:linear-gradient(0deg,#101b16ed,transparent)}.local-copy .tag{background:var(--b)}.local h3{font-size:clamp(22px,2.3vw,34px);line-height:.96;margin:7px 0}.local a,.tile a,.feature a{font:800 12px Arial;text-transform:uppercase;color:#ffdf91}
+.weather{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:10px 14px;background:#f0eddd;border:1px solid #c9c7a6}.weather h3{margin:0 0 5px;color:white;background:var(--b);display:inline-block;padding:4px 9px;font-size:17px;text-transform:uppercase}.weather p{font-size:14px;margin:3px 0}.temp{font-size:32px;font-weight:bold;color:#9e2525;text-align:center;white-space:nowrap}.temp small{display:block;color:#444;font:11px Arial}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}.tile{min-width:0;border:1px solid var(--line);background:#fffaf0;display:flex;flex-direction:column}.tile-head{padding:4px 10px;color:white;font-size:16px;font-weight:bold;text-transform:uppercase}.tile img{width:100%;height:130px;object-fit:cover;display:block}.tile h3{font-size:clamp(18px,1.75vw,26px);line-height:.98;margin:8px 10px 5px}.tile p{font-size:13px;margin:0 10px 8px;color:#514e45}.tile a{margin:auto 10px 9px;color:var(--g);font-size:11px}.eu .tile-head{background:var(--b)}.world .tile-head{background:#68752d}.eco .tile-head{background:#b4442c}.culture .tile-head{background:var(--p)}
+.features{display:grid;grid-template-columns:.82fr 1.65fr 1.85fr;gap:10px;margin-top:12px}.feature{display:grid;grid-template-columns:40% 1fr;min-height:160px;border:1px solid var(--line);background:#f5efdf;overflow:hidden}.feature img{width:100%;height:100%;min-height:160px;object-fit:cover}.feature-copy{padding:9px 12px}.feature-copy .tag{font-size:13px;padding:4px 8px}.feature h3{font-size:clamp(18px,1.8vw,27px);line-height:.98;margin:7px 0}.feature p{font-size:13px;margin:0 0 8px}.feature a{color:var(--g)}.feature.opinion{display:block;padding:9px 13px;background:#e8eddf}.feature.opinion h3{font-style:italic;color:var(--g);font-size:22px}.feature.opinion .tag{background:var(--g)}
+.bottom{display:grid;grid-template-columns:1.35fr 1.25fr 1.1fr 1fr .95fr;gap:8px;margin-top:12px}.mini{display:grid;grid-template-columns:38% 1fr;min-height:118px;border:1px solid var(--line);background:#fff9eb;overflow:hidden}.mini img{width:100%;height:100%;min-height:118px;object-fit:cover}.mini-copy{padding:8px}.mini h3{font-size:17px;line-height:.98;margin:0 0 5px;color:var(--g)}.mini p{font-size:11px;line-height:1.15;margin:0}.label{display:block;font:800 10px Arial;text-transform:uppercase;margin-bottom:5px;color:var(--r)}.stat{display:block;text-align:center;background:var(--g);color:white;padding:9px}.stat h3{color:#f6df9e}.stat strong{font-size:36px;display:block;line-height:1}.horo{background:#f1e9f8}.horo h3{color:var(--p)}
+.pdf{display:flex;justify-content:center;gap:10px;margin:15px 0 2px}.pdf a,.pdf button{border:0;background:var(--g);color:white;padding:10px 16px;font:800 12px Arial;text-transform:uppercase;cursor:pointer}.pdf button{background:#e8dfcd;color:var(--g);border:1px solid var(--line)}footer{background:var(--g);color:#f2ead8;padding:12px 18px;font:11px/1.5 Arial}footer p{margin:3px 0}footer a{color:#f5d58b;text-decoration:underline}
+@media(max-width:900px){.mast{grid-template-columns:120px 1fr 140px;min-height:110px;padding:8px}.logo{height:92px}.brand h1{font-size:clamp(32px,5vw,52px)}.place{font-size:14px}.crest{width:48px;height:48px}.cross{width:38px;height:38px;font-size:21px}.meta{grid-template-columns:1fr;gap:8px}.top{grid-template-columns:1.5fr 1fr}.lead-photo{height:220px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.features{grid-template-columns:1fr 1.3fr}.features .feature:last-child{grid-column:1/-1}.bottom{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.mast{grid-template-columns:70px 1fr;padding:6px;gap:5px}.logo{width:70px;height:70px}.brand h1{font-size:clamp(28px,7vw,40px);white-space:normal}.brand p{font-size:14px;margin-top:4px}.place{grid-column:1/-1;justify-content:center;border-top:1px solid var(--line);padding-top:5px}.crest{width:38px;height:38px}.cross{width:32px;height:32px;font-size:18px}.meta{padding:7px 9px;font-size:11px}.nav{justify-content:flex-start;gap:7px 12px}.front{padding:8px}.top{grid-template-columns:1fr}.lead h2{font-size:clamp(37px,10vw,55px)}.deck{font-size:17px}.lead-photo{height:205px}.side{grid-template-columns:1fr 1fr;grid-template-rows:180px}.local{min-height:180px}.local h3{font-size:19px}.weather{display:block;padding:8px}.weather h3{font-size:13px}.weather p{font-size:11px}.temp{font-size:25px}.tiles{gap:7px;margin-top:8px}.tile img{height:110px}.tile h3{font-size:19px;margin:6px 7px}.tile p{font-size:11px;margin:0 7px 7px}.tile a{margin:0 7px 8px;font-size:10px}.tile-head{font-size:12px;padding:4px 7px}.features{grid-template-columns:1fr;gap:7px}.features .feature:last-child{grid-column:auto}.feature{min-height:135px}.feature img{min-height:135px}.feature-copy{padding:8px}.feature h3{font-size:19px}.feature.opinion{min-height:0}.bottom{grid-template-columns:repeat(2,1fr);gap:6px}.mini{min-height:108px}.mini img{min-height:108px}.mini h3{font-size:15px}.mini p{font-size:10px}.stat strong{font-size:31px}.pdf{flex-wrap:wrap}.pdf a,.pdf button{font-size:10px;padding:9px 11px}}
+
+/* Une compacte : composition de journal conservée sur écran mobile */
+@media(max-width:600px){
+ .paper{width:100%;overflow:hidden}
+ .mast{grid-template-columns:52px minmax(0,1fr) 92px;gap:5px;padding:5px 7px;min-height:0}
+ .logo{width:52px;height:52px;object-fit:contain}
+ .brand{text-align:center;min-width:0}
+ .brand h1{font-size:clamp(20px,6.1vw,27px);line-height:.95;white-space:normal;letter-spacing:-.04em}
+ .brand p{font-size:11px;margin:3px 0 0}
+ .place{grid-column:auto;justify-content:flex-end;gap:3px;border:0;padding:0;font-size:9px;white-space:nowrap}
+ .crest{width:29px;height:29px;padding:1px}.cross{width:25px;height:25px;font-size:14px;border-width:1px}
+ .meta{grid-template-columns:1fr;gap:4px;padding:5px 8px;font-size:9px}
+ .nav{justify-content:space-between;gap:4px 7px;font-size:9px;line-height:1.15}
+ .front{padding:6px}
+ .top{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:6px;align-items:stretch}
+ .lead-copy{padding:6px 7px 5px}
+ .tag{font-size:10px;padding:3px 6px}
+ .lead h2{font-size:clamp(20px,6vw,27px);line-height:.94;letter-spacing:-.035em;margin:5px 0}
+ .deck{font-size:11px;line-height:1.08;margin:0 0 5px}
+ .pageno{font-size:9px;padding:1px 5px}
+ .lead-photo{height:94px}
+ .caption{font-size:8px;padding:3px 5px}
+ .lead-copy a{font-size:9px!important;line-height:1.1;display:block;padding:4px 0}
+ .side{grid-template-columns:1fr;grid-template-rows:minmax(105px,1fr) auto;gap:5px}
+ .local{min-height:105px}
+ .local-copy{padding:5px 6px 6px}
+ .local-copy .tag{font-size:9px;padding:2px 4px}
+ .local h3{font-size:13px;line-height:1;margin:4px 0}
+ .local a{font-size:8px}
+ .weather{display:grid;grid-template-columns:1fr auto;gap:3px;padding:5px}
+ .weather h3{font-size:9px;padding:3px 4px;margin-bottom:3px}
+ .weather p{font-size:8px;line-height:1.05;margin:2px 0}
+ .weather a{font-size:8px!important}
+ .temp{font-size:16px}.temp small{font-size:7px}
+ .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+ .tile-head{font-size:8px;padding:3px 4px;line-height:1.05}
+ .tile img{height:48px}
+ .tile h3{font-size:10px;line-height:1.02;margin:4px 4px 3px}
+ .tile p{font-size:8px;line-height:1.05;margin:0 4px 4px}
+ .tile a{font-size:7px;margin: auto 4px 5px;line-height:1.05}
+ .features{grid-template-columns:1fr 1.4fr 1.5fr;gap:4px;margin-top:6px}
+ .feature{grid-template-columns:36% 1fr;min-height:96px}
+ .feature img{min-height:96px;height:100%}
+ .feature-copy{padding:5px}
+ .feature-copy .tag{font-size:8px;padding:2px 3px}
+ .feature h3{font-size:10px;line-height:1.02;margin:4px 0}
+ .feature p{font-size:8px;line-height:1.05;margin:0 0 3px}
+ .feature a{font-size:7px;line-height:1.05}
+ .feature.opinion{padding:5px;min-height:96px}
+ .feature.opinion h3{font-size:12px;line-height:1.03}
+ .bottom{grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-top:6px}
+ .mini{grid-template-columns:1fr;grid-template-rows:40px auto;min-height:0;align-content:start}
+ .mini img{height:40px;min-height:40px}
+ .mini-copy{padding:4px}
+ .mini h3{font-size:9px;line-height:1.02;margin:0 0 3px}
+ .mini p{font-size:7px;line-height:1.05}
+ .label{font-size:7px;margin-bottom:3px}
+ .stat{padding:5px;min-height:0}.stat strong{font-size:19px}
+ .pdf{gap:4px;margin:7px 0 2px}.pdf a,.pdf button{font-size:8px;padding:6px 7px}
+ footer{padding:7px 9px;font-size:8px}
+}
+@media(max-width:360px){.brand h1{font-size:20px}.place{font-size:8px}.tiles{gap:3px}.tile h3{font-size:9px}.features{grid-template-columns:1fr 1fr}.feature.opinion{grid-column:1/-1}.feature:last-child{grid-column:auto}.bottom{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style></head>
+<body><div class="paper">
+<header class="mast"><img class="logo" src="./logo-canard-hd.jpg?v=13" alt="Logo du Canard d’Olive"><div class="brand"><h1>Le Canard d’Olive</h1><p>Le quotidien méditerranéen</p></div><div class="place"><img class="crest" src="./blason-nimes-valide.jpg?v=1" alt="Blason de Nîmes"><span>Nîmes - Gard</span><span class="cross">✣</span></div></header>
+<div class="meta"><span>N° 3 · Vendredi 11 décembre 2026</span><nav class="nav" aria-label="Rubriques"><a href="./articles/2026-12-11.html#france">France</a><a href="./articles/2026-12-11.html#europe">Europe</a><a href="./articles/2026-12-11.html#international">Méditerranée</a><a href="./articles/2026-12-11.html#nimes">Nîmes & Gard</a><a href="./articles/2026-12-11.html#economie">Économie</a><a href="./articles/2026-12-11.html#nimes">Culture</a><a href="./articles/2026-12-11.html#taurine">Chronique taurine</a></nav></div>
+<main class="front">
+<section class="top"><article class="lead"><div class="lead-copy"><span class="tag">Budget 2027 · France</span><h2>Lecornu échappe aux deux motions de censure</h2><p class="deck">125 voix pour la première motion, 172 pour la seconde : aucune n’atteint les 288 voix nécessaires. Le budget reste sous tension.</p><span class="pageno">P. 2-3</span></div><div class="lead-photo"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Fa%C3%A7ade_Palais_Bourbon_3.jpg/1280px-Fa%C3%A7ade_Palais_Bourbon_3.jpg" alt="Bâtiment institutionnel, illustration de l’actualité politique" loading="eager"><span class="caption">Assemblée nationale · Illustration d’actualité</span></div><div class="lead-copy"><a href="./articles/2026-12-11.html#france" style="font:800 12px Arial;color:var(--g);text-transform:uppercase">Lire le grand dossier politique →</a></div></article>
+<aside class="side"><article class="local"><img src="https://imaginoso.com/files/france/nimes/2504-arena-nimes-southeast-elevation-4528.jpg" alt="Centre historique, illustration de Nîmes" loading="lazy"><div class="local-copy"><span class="tag">Nîmes & le Gard</span><h3>Festival, expositions et Automne musical : les sorties du jour</h3><a href="./articles/2026-12-11.html#nimes">Lire les infos locales →</a></div></article><div class="weather"><div><h3>Météo à Nîmes</h3><p>Nuages matinaux, éclaircies ensuite.</p><p>Vent de nord-ouest, rafales possibles.</p><a href="./articles/2026-12-11.html#meteo" style="font:800 11px Arial;color:var(--g)">Prévisions détaillées →</a></div><div class="temp">8°–15°<small>mini / maxi indicatifs</small></div></div></aside></section>
+<section class="tiles" aria-label="Les autres titres">
+<article class="tile eu"><div class="tile-head">Europe</div><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/European_Parliament.jpg/500px-European_Parliament.jpg" alt="Bâtiment du Parlement européen à Bruxelles" title="Parlement européen, photo Maciamo2, CC BY-SA 3.0" loading="lazy"><h3>À Bruxelles, l’Ecofin traite coopération fiscale et règles budgétaires</h3><p>Les ministres des Finances se retrouvent autour des enjeux économiques européens.</p><a href="./articles/2026-12-11.html#europe">Lire l’article →</a></article>
+<article class="tile world"><div class="tile-head">International</div><img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=700&q=80" alt="Paysage d’hiver, illustration internationale" loading="lazy"><h3>Ukraine : l’invitation de Poutine à Zelensky</h3><p>Une proposition de rencontre qui ne lève pas les obstacles à une négociation.</p><a href="./articles/2026-12-11.html#international">Lire l’analyse →</a></article>
+<article class="tile eco"><div class="tile-head">Économie</div><img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=700&q=80" alt="Graphique financier" loading="lazy"><h3>Croissance française : 0,5 % prévu en 2027</h3><p>Le ralentissement réduit les marges de manœuvre budgétaires.</p><a href="./articles/2026-12-11.html#economie">Lire le décryptage →</a></article>
+<article class="tile culture"><div class="tile-head">Culture & sport</div><img src="https://wakacyjnapolisa.pl/wp-content/uploads/2018/07/Depositphotos_150617900_xl-2015-1024x683.jpg" alt="Salle de spectacle et scène" loading="lazy"><h3>À Nîmes, l’Automne musical se poursuit</h3><p>Concerts, expositions et rendez-vous culturels jusqu’au 13 décembre.</p><a href="./articles/2026-12-11.html#nimes">Voir l’agenda →</a></article>
+</section>
+<section class="features">
+<article class="feature opinion"><span class="tag">Le regard du Canard</span><h3>Un budget, c’est aussi une affaire de confiance</h3><p>Au-delà des chiffres, le calendrier parlementaire met à l’épreuve la solidité politique.</p><a href="./articles/2026-12-11.html#regard">Lire l’édito →</a></article>
+<article class="feature"><img src="https://images.rove.me/spain_w1280.webp" alt="Taureau, illustration de la chronique taurine" loading="lazy"><div class="feature-copy"><span class="tag">Chronique taurine</span><h3>La corrida en France : une exception strictement encadrée</h3><p>Tradition locale ininterrompue et cadre pénal : ce que dit le droit.</p><a href="./articles/2026-12-11.html#taurine">Lire la chronique →</a></div></article>
+<article class="feature"><img src="https://imaginoso.de/files/france/nimes/2503-maison-carree-northwest-elevation-4474.jpg" alt="Monument ancien, illustration du patrimoine" loading="lazy"><div class="feature-copy"><span class="tag" style="background:var(--g)">La découverte du jour — Nîmes & Gard</span><h3>La Maison Carrée, un temple devenu patrimoine mondial</h3><p>Inscrite à l’UNESCO en 2023, elle raconte l’ambition monumentale de la Nîmes romaine.</p><a href="./articles/2026-12-11.html#decouverte">Découvrir le monument →</a></div></article>
+</section>
+<section class="bottom">
+<article class="mini"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Pont_Du_Gard.jpg/960px-Pont_Du_Gard.jpg" alt="Pont du Gard vu depuis la rivière" title="Pont du Gard, photo Shoshanah Gibbs, CC BY 2.0" loading="lazy"><div class="mini-copy"><span class="label">L’image du matin</span><h3>La Maison Carrée</h3><p>Un témoin majeur du forum antique.</p></div></article>
+<article class="mini"><div class="mini-copy"><span class="label">Le saviez-vous ?</span><h3>Un temple millénaire</h3><p>La Maison Carrée est inscrite au patrimoine mondial depuis 2023.</p></div></article>
+<article class="mini stat"><h3>Le chiffre du jour</h3><strong>0,5 %</strong><p>Prévision de croissance française pour 2027.</p></article>
+<article class="mini"><div class="mini-copy"><span class="label">Saint du jour</span><h3>Saint Daniel et ses compagnons</h3><p>Le calendrier du 11 décembre.</p></div></article>
+<article class="mini horo"><div class="mini-copy"><span class="label">Horoscope</span><h3>♐ Sagittaire</h3><p>Votre rendez-vous astrologique du jour.</p><a href="./articles/2026-12-11.html#horoscope" style="font:800 10px Arial;color:var(--p)">Lire →</a></div></article>
+</section>
+<div class="pdf"><a href="./pdf/edition-du-jour.pdf" target="_blank" rel="noopener">Télécharger le PDF du jour</a><button type="button" onclick="window.print()">Imprimer la une</button></div>
+</main><footer><p><strong>Le Canard d’Olive</strong> · France · Europe · Méditerranée · Nîmes & Gard</p><p>Les photographies illustrent les sujets et les lieux ; elles ne sont pas nécessairement des images prises lors des événements évoqués. Les articles détaillés, leurs précisions et leurs sources sont accessibles depuis chaque titre.</p><p><a href="./articles/2026-12-11.html">Consulter l’édition complète du 11 décembre 2026</a></p></footer>
+</div></body></html>
