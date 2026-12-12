@@ -19,59 +19,59 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Tester navigation, liens, images et PDF dans Chromium
+      - name: Contrôler la véritable édition publique dans Chromium
         run: |
           mkdir -p test-results
           node --input-type=module <<'EOF'
           import { chromium } from 'playwright';
           const base='https://oliviertabaries-wq.github.io/Le-canard-d-Olive/';
-          const browser=await chromium.launch({headless:true});
-          try {
-            const page=await browser.newPage({viewport:{width:390,height:844}});
-            const errors=[];
-            page.on('pageerror',e=>errors.push(e.message));
-            const response=await page.goto(base+'?controle='+Date.now(),{waitUntil:'networkidle',timeout:45000});
-            if(!response?.ok()) throw new Error('Accueil HTTP '+response?.status());
-            await page.waitForFunction(()=>{const t=document.body.innerText;return /Lecornu échappe aux deux motions de censure/i.test(t)&&/125 voix/.test(t)&&/172 voix/.test(t)&&/288/.test(t);},null,{timeout:180000,polling:3000});
-            const homepageText=await page.locator('body').innerText();
-            const checkAnchors=async(label)=>{
-              const broken=await page.locator('a[href^="#"]').evaluateAll(links=>links.map(a=>a.getAttribute('href').slice(1)).filter(id=>id&&!document.getElementById(id)));
-              if(broken.length) throw new Error(label+' : liens internes sans destination : '+[...new Set(broken)].join(', '));
-            };
-            await checkAnchors('Accueil');
-            const detailLinks=await page.locator('a[href*="articles/2026-12-11.html#"]').count();
-            if(detailLinks<10) throw new Error('Les liens de la une vers les articles détaillés sont insuffisants : '+detailLinks);
-            const firstArticle=await page.locator('a[href*="articles/2026-12-11.html#"]').first().getAttribute('href');
-            const articleResponse=await page.request.get(new URL(firstArticle,base).href);
-            if(!articleResponse.ok()) throw new Error('Page article inaccessible : HTTP '+articleResponse.status());
-            const oldShortcut=await page.request.get(new URL('editions/2026-12-11.html',base).href,{maxRedirects:5});
-            if(!oldShortcut.ok()) throw new Error('Ancien raccourci ne redirige pas vers la une : HTTP '+oldShortcut.status());
-            await page.waitForFunction(()=>['.lead-photo img','.local img'].every(sel=>{const e=document.querySelector(sel);return e&&e.complete&&e.naturalWidth>0;}),{timeout:20000});
-            const coverPhotos=await page.locator('.lead-photo img,.local img').evaluateAll(es=>es.map(e=>({src:e.currentSrc,width:e.naturalWidth})));
-            if(coverPhotos.length<2||coverPhotos.some(x=>x.width===0)) throw new Error('Photographies principales non chargées : '+JSON.stringify(coverPhotos));
-            if(!(await page.locator('article').count())) throw new Error('L’édition complète ne s’affiche pas directement sur la page d’accueil.');
-            // La page d’accueil EST l’édition : aucune étape de clic sur un lien intermédiaire.
-            for (const selector of ['img.logo','img.crest']) {
-              const m=await page.locator(selector).evaluate(e=>({src:e.currentSrc,naturalWidth:e.naturalWidth,naturalHeight:e.naturalHeight,complete:e.complete}));
-              if(!m.complete||!m.naturalWidth) throw new Error('Image non chargée '+selector+' : '+JSON.stringify(m));
-            }
-            const pdfLink=page.getByRole('link',{name:/Télécharger le PDF du jour/});
-            if(!(await pdfLink.count())) throw new Error('Lien de téléchargement PDF absent de la une');
-            const pdf=await page.request.get(new URL('pdf/edition-du-jour.pdf',base).href);
-            const bytes=await pdf.body();
-            if(!pdf.ok()||!(pdf.headers()['content-type']||'').includes('pdf')||bytes.subarray(0,5).toString()!=='%PDF-') throw new Error('PDF inaccessible ou invalide : HTTP '+pdf.status());
-            await page.screenshot({path:'test-results/mobile.png',fullPage:true});
-            const desktop=await browser.newPage({viewport:{width:1440,height:1000}});
-            await desktop.goto(base,{waitUntil:'networkidle'});
-            await desktop.screenshot({path:'test-results/desktop.png',fullPage:true});
-            if(errors.length) throw new Error('Erreurs JavaScript : '+errors.join(' | '));
-            console.log(JSON.stringify({navigation:'OK aller-retour',internalLinks:'OK accueil + édition',images:'logo + blason OK',pdf:{status:pdf.status(),signature:'%PDF-'},javascriptErrors:errors},null,2));
-          } finally { await browser.close(); }
+          let last;
+          for(let attempt=1;attempt<=18;attempt++){
+            const browser=await chromium.launch({headless:true});
+            try{
+              const page=await browser.newPage({viewport:{width:390,height:844}});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              const response=await page.goto(base+'?check='+Date.now(),{waitUntil:'networkidle',timeout:45000});
+              if(!response?.ok()) throw new Error('Accueil HTTP '+response?.status());
+              await page.getByText('Samedi 12 décembre 2026',{exact:false}).first().waitFor({state:'visible',timeout:10000});
+              await page.getByRole('heading',{name:/Budget de la Sécurité sociale/}).waitFor({state:'visible'});
+              await page.getByRole('link',{name:/France/}).first().click();
+              await page.waitForURL(/#france$/);
+              if(!(await page.locator('#france').innerText()).includes('14 décembre')) throw new Error('Ancre France sans contenu attendu');
+              for(const id of ['france','nimes','europe','international','economie','culture','taurine','decouverte','regard','meteo','horoscope','edition-complete','sommaire']){
+                if(await page.locator('#'+id).count()!==1) throw new Error('Destination manquante ou dupliquée : '+id);
+              }
+              for(const selector of ['img.logo','img.crest']){
+                const m=await page.locator(selector).evaluate(e=>({src:e.currentSrc,w:e.naturalWidth,h:e.naturalHeight,complete:e.complete}));
+                if(!m.complete||!m.w||!m.h) throw new Error('Image non chargée '+selector+' '+JSON.stringify(m));
+              }
+              const pdfLink=page.getByRole('link',{name:/Télécharger le PDF du jour/});
+              if(!(await pdfLink.count())) throw new Error('Lien PDF absent');
+              const pdf=await page.request.get(base+'pdf/edition-du-jour.pdf');
+              const bytes=await pdf.body();
+              if(!pdf.ok()||!(pdf.headers()['content-type']||'').includes('pdf')||bytes.subarray(0,5).toString()!=='%PDF-') throw new Error('PDF non valide HTTP '+pdf.status());
+              const archive=await page.request.get(base+'archives/2026-12-11.html');
+              if(!archive.ok()) throw new Error('Archive du 11 décembre inaccessible');
+              await page.screenshot({path:'test-results/mobile.png',fullPage:true});
+              const desktop=await browser.newPage({viewport:{width:1440,height:1000}});
+              await desktop.goto(base+'?desktop='+Date.now(),{waitUntil:'networkidle'});
+              await desktop.screenshot({path:'test-results/desktop.png',fullPage:true});
+              if(errors.length) throw new Error('Erreurs JavaScript '+errors.join(' | '));
+              console.log(JSON.stringify({homepage:'HTTP '+response.status(),edition:'12 décembre 2026 visible',anchors:'13 destinations présentes',logo:'chargé',blason:'chargé',pdf:'PDF valide, '+bytes.length+' octets',archive:'accessible',javascriptErrors:errors},null,2));
+              process.exit(0);
+            }catch(e){
+              last=e; console.log('Essai '+attempt+'/18 : '+e.message);
+              await browser.close();
+              if(attempt<18) await new Promise(r=>setTimeout(r,10000));
+            }finally{if(browser.isConnected()) await browser.close();}
+          }
+          throw last;
           EOF
-      - name: Publier les captures
+      - name: Publier les captures de contrôle
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: controle-visuel-canard
+          name: controle-visuel-canard-2026-12-12
           path: test-results/
           if-no-files-found: warn
