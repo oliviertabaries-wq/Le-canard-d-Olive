@@ -2,6 +2,8 @@ name: Vérifier la publication du Canard
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'pdf/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,9 +37,9 @@ jobs:
               page.on('pageerror',e=>errors.push(e.message));
               const response=await page.goto(base+'?check='+Date.now(),{waitUntil:'domcontentloaded',timeout:30000});
               if(!response?.ok()) throw new Error('Accueil HTTP '+response?.status());
-              if(!(await page.title()).includes('dimanche 13 décembre 2026')) throw new Error('Titre ou date de l’édition incorrect');
-              await page.getByText('N° 5 · Dimanche 13 décembre 2026',{exact:true}).waitFor({state:'visible',timeout:10000});
-              await page.getByRole('heading',{name:/Quatre motions de censure attendues lundi/}).waitFor({state:'visible',timeout:10000});
+              if(!(await page.title()).includes('lundi 14 décembre 2026')) throw new Error('Titre ou date de l’édition incorrect');
+              await page.getByText('N° 6 · Lundi 14 décembre 2026',{exact:true}).waitFor({state:'visible',timeout:10000});
+              await page.getByRole('heading',{name:/Quatre motions de censure à l’épreuve du vote/}).waitFor({state:'visible',timeout:10000});
               for(const id of ['france','nimes','europe','international','economie','culture','taurine','decouverte','regard','meteo','horoscope','edition-complete','sommaire']){
                 if(await page.locator('#'+id).count()!==1) throw new Error('Destination manquante ou dupliquée : '+id);
               }
@@ -58,14 +60,14 @@ jobs:
               const pdf=await page.request.get(base+'pdf/edition-du-jour.pdf',{timeout:15000});
               const bytes=await pdf.body();
               if(!pdf.ok()||!(pdf.headers()['content-type']||'').includes('pdf')||bytes.subarray(0,5).toString()!=='%PDF-') throw new Error('PDF non valide : HTTP '+pdf.status());
-              const archive=await page.request.get(base+'archives/2026-12-12.html',{timeout:15000});
+              const archive=await page.request.get(base+'archives/2026-12-13.html',{timeout:15000});
               if(!archive.ok()) throw new Error('Archive du 12 décembre inaccessible : HTTP '+archive.status());
               await page.screenshot({path:'test-results/mobile.png',fullPage:true,timeout:20000});
               const desktop=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
               await desktop.goto(base+'?desktop='+Date.now(),{waitUntil:'domcontentloaded',timeout:30000});
               await desktop.screenshot({path:'test-results/desktop.png',fullPage:true,timeout:20000});
               if(errors.length) throw new Error('Erreurs JavaScript : '+errors.join(' | '));
-              console.log(JSON.stringify({homepage:'HTTP '+response.status(),edition:'13 décembre 2026 visible',internalLinks:'toutes les cibles présentes',mobileGrid:grids,images:imageCheck,pdf:'PDF valide, '+bytes.length+' octets',archive:'accessible',javascriptErrors:errors},null,2));
+              console.log(JSON.stringify({homepage:'HTTP '+response.status(),edition:'14 décembre 2026 visible',internalLinks:'toutes les cibles présentes',mobileGrid:grids,images:imageCheck,pdf:'PDF valide, '+bytes.length+' octets',archive:'accessible',javascriptErrors:errors},null,2));
               await browser.close();process.exit(0);
             }catch(e){last=e;console.log('Essai '+attempt+'/6 : '+e.message);await browser.close();if(attempt<6)await new Promise(r=>setTimeout(r,10000));}
           }
@@ -75,6 +77,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: controle-visuel-canard-2026-12-13
+          name: controle-visuel-canard-2026-12-14
           path: test-results/
           if-no-files-found: warn
