@@ -2,8 +2,6 @@ name: Vérifier la publication du Canard
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'pdf/**'
   workflow_dispatch:
 permissions:
   contents: read
