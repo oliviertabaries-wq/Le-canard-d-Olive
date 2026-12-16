@@ -46,7 +46,7 @@ jobs:
               if(!response?.ok()) throw new Error('Accueil HTTP '+response?.status());
               if(!/mercredi 16 décembre 2026/i.test(await page.title())) throw new Error('Titre/date de l’édition incorrects');
               await page.getByText('N° 8 · Mercredi 16 décembre 2026',{exact:true}).waitFor({state:'visible',timeout:10000});
-              await page.getByRole('heading',{name:/Nîmes : des mesures pour les agents, les écoles et Pissevin/}).waitFor({state:'visible',timeout:10000});
+              await page.getByRole('heading',{name:/Nîmes : titres-restaurant, ferme-école et cours d’école au conseil municipal/}).waitFor({state:'visible',timeout:10000});
               for(const id of ['france','nimes','nimes-justice','circulation','europe','international','economie','culture','taurine','decouverte','meteo','horoscope']){
                 if(await page.locator('#'+id).count()!==1) throw new Error('Article absent ou identifiant dupliqué : '+id);
               }
