@@ -1,17 +1,26 @@
 name: Vérifier la publication du Canard
 on:
-  push:
-    branches: [main]
+  workflow_run:
+    workflows: ["Générer le PDF du Canard d'Olive"]
+    types: [completed]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: canard-publication-check
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   browser-test:
     runs-on: ubuntu-latest
     steps:
+      - name: Vérifier le résultat de la génération PDF
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion != 'success'
+        run: |
+          echo "La génération du PDF a échoué ; publication non validable."
+          exit 1
+      - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -19,7 +28,7 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Vérifier la une publique, ses liens, ses images et le PDF
+      - name: Contrôler la une publique, les images, les liens et le PDF
         shell: bash
         run: |
           mkdir -p test-results
@@ -27,54 +36,75 @@ jobs:
           import { chromium } from 'playwright';
           const base='https://oliviertabaries-wq.github.io/Le-canard-d-Olive/';
           let last;
-          for(let attempt=1;attempt<=6;attempt++){
+          for(let attempt=1;attempt<=18;attempt++){
             const browser=await chromium.launch({headless:true});
             try{
-              const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+              const page=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
               const errors=[];
               page.on('pageerror',e=>errors.push(e.message));
-              const response=await page.goto(base+'?check='+Date.now(),{waitUntil:'domcontentloaded',timeout:30000});
+              const response=await page.goto(base+'?check='+Date.now(),{waitUntil:'networkidle',timeout:30000});
               if(!response?.ok()) throw new Error('Accueil HTTP '+response?.status());
-              if(!(await page.title()).includes('lundi 14 décembre 2026')) throw new Error('Titre ou date de l’édition incorrect');
-              await page.getByText('N° 6 · Lundi 14 décembre 2026',{exact:true}).waitFor({state:'visible',timeout:10000});
-              await page.getByRole('heading',{name:/Quatre motions de censure à l’épreuve du vote/}).waitFor({state:'visible',timeout:10000});
-              for(const id of ['france','nimes','europe','international','economie','culture','taurine','decouverte','regard','meteo','horoscope','edition-complete','sommaire']){
-                if(await page.locator('#'+id).count()!==1) throw new Error('Destination manquante ou dupliquée : '+id);
+              if(!/mercredi 16 décembre 2026/i.test(await page.title())) throw new Error('Titre/date de l’édition incorrects');
+              await page.getByText('N° 8 · Mercredi 16 décembre 2026',{exact:true}).waitFor({state:'visible',timeout:10000});
+              await page.getByRole('heading',{name:/Nîmes : des mesures pour les agents, les écoles et Pissevin/}).waitFor({state:'visible',timeout:10000});
+              for(const id of ['france','nimes','nimes-justice','circulation','europe','international','economie','culture','taurine','decouverte','meteo','horoscope']){
+                if(await page.locator('#'+id).count()!==1) throw new Error('Article absent ou identifiant dupliqué : '+id);
               }
-              const badLinks=await page.locator('a[href^="#"]').evaluateAll(as=>as.map(a=>a.getAttribute('href')).filter(x=>x && !document.getElementById(x.slice(1))));
-              if(badLinks.length) throw new Error('Liens internes sans cible : '+badLinks.join(','));
-              const grids=await page.evaluate(()=>Object.fromEntries(['.top','.tiles','.features','.bottom'].map(s=>{const e=document.querySelector(s);return [s,e?getComputedStyle(e).gridTemplateColumns.split(' ').length:0]})));
-              if(grids['.top']!==2||grids['.tiles']!==4||grids['.features']!==3||grids['.bottom']!==5) throw new Error('Composition mobile incorrecte : '+JSON.stringify(grids));
-              const imageCheck=await page.evaluate(async()=>{
-                const es=[...document.querySelectorAll('.front img,img.logo,img.crest')];
-                es.forEach(e=>e.loading='eager');
-                await Promise.race([Promise.all(es.map(e=>e.decode().catch(()=>null))),new Promise(r=>setTimeout(r,15000))]);
-                return es.map(e=>({alt:e.alt,src:e.currentSrc,w:e.naturalWidth,h:e.naturalHeight,complete:e.complete}));
+              const anchors=await page.locator('a[href^="#"]').evaluateAll(as=>as.map(a=>a.getAttribute('href')).filter(h=>h && h.length>1));
+              const missing=[];
+              for(const href of anchors){if(await page.locator(href).count()===0) missing.push(href);}
+              if(missing.length) throw new Error('Ancres sans destination : '+missing.join(', '));
+              const imgs=await page.locator('img').evaluateAll(async els=>{
+                await Promise.all(els.map(img=>img.decode().catch(()=>{})));
+                return els.map(img=>({src:img.currentSrc||img.src,complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight}));
               });
-              const broken=imageCheck.filter(x=>!x.complete||x.w===0||x.h===0);
+              const broken=imgs.filter(x=>!x.complete||x.naturalWidth===0||x.naturalHeight===0);
               if(broken.length) throw new Error('Images non chargées : '+JSON.stringify(broken));
-              const pdfLink=page.getByRole('link',{name:/Télécharger le PDF du jour/});
-              if(!(await pdfLink.count())) throw new Error('Lien PDF absent');
-              const pdf=await page.request.get(base+'pdf/edition-du-jour.pdf',{timeout:15000});
+              for(const img of imgs){
+                const ir=await page.request.get(img.src,{timeout:20000});
+                if(!ir.ok()) throw new Error('Image HTTP '+ir.status()+' : '+img.src);
+              }
+              const logo=imgs.find(x=>x.src.includes('logo-canard-hd.jpg'));
+              const crest=imgs.find(x=>x.src.includes('blason-nimes-valide.jpg'));
+              if(!logo||!crest) throw new Error('Logo HD ou blason validé absent');
+              const pdfLink=page.locator('a[href="./pdf/edition-du-jour.pdf"]');
+              if(await pdfLink.count()===0) throw new Error('Lien PDF absent de la page');
+              const pdf=await page.request.get(base+'pdf/edition-du-jour.pdf',{timeout:30000});
+              if(!pdf.ok()) throw new Error('PDF HTTP '+pdf.status());
+              const ctype=pdf.headers()['content-type']||'';
               const bytes=await pdf.body();
-              if(!pdf.ok()||!(pdf.headers()['content-type']||'').includes('pdf')||bytes.subarray(0,5).toString()!=='%PDF-') throw new Error('PDF non valide : HTTP '+pdf.status());
-              const archive=await page.request.get(base+'archives/2026-12-13.html',{timeout:15000});
-              if(!archive.ok()) throw new Error('Archive du 12 décembre inaccessible : HTTP '+archive.status());
-              await page.screenshot({path:'test-results/mobile.png',fullPage:true,timeout:20000});
-              const desktop=await browser.newPage({viewport:{width:1440,height:1000},deviceScaleFactor:1});
-              await desktop.goto(base+'?desktop='+Date.now(),{waitUntil:'domcontentloaded',timeout:30000});
-              await desktop.screenshot({path:'test-results/desktop.png',fullPage:true,timeout:20000});
-              if(errors.length) throw new Error('Erreurs JavaScript : '+errors.join(' | '));
-              console.log(JSON.stringify({homepage:'HTTP '+response.status(),edition:'14 décembre 2026 visible',internalLinks:'toutes les cibles présentes',mobileGrid:grids,images:imageCheck,pdf:'PDF valide, '+bytes.length+' octets',archive:'accessible',javascriptErrors:errors},null,2));
-              await browser.close();process.exit(0);
-            }catch(e){last=e;console.log('Essai '+attempt+'/6 : '+e.message);await browser.close();if(attempt<6)await new Promise(r=>setTimeout(r,10000));}
+              if(!ctype.includes('pdf')||bytes.subarray(0,5).toString()!=='%PDF-') throw new Error('Le fichier servi n’est pas un PDF valide : '+ctype);
+              const archive=await page.request.get(base+'archives/2026-12-15.html');
+              const reference=await page.request.get(base+'archives/2026-12-11.html');
+              if(!archive.ok()||!reference.ok()) throw new Error('Archive précédente ou référence du 11 décembre inaccessible');
+              await page.screenshot({path:'test-results/desktop.png',fullPage:true});
+              const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
+              await mobile.goto(base+'?mobile='+Date.now(),{waitUntil:'networkidle',timeout:30000});
+              await mobile.locator('img').evaluateAll(async els=>Promise.all(els.map(i=>i.decode().catch(()=>{}))));
+              const layout=await mobile.evaluate(()=>{
+                const cols=s=>getComputedStyle(document.querySelector(s)).gridTemplateColumns.split(' ').length;
+                return {width:innerWidth,scrollWidth:document.documentElement.scrollWidth,top:cols('.top'),tiles:cols('.tiles'),features:cols('.features'),bottom:cols('.bottom')};
+              });
+              if(layout.scrollWidth>layout.width+2) throw new Error('Débordement horizontal mobile : '+JSON.stringify(layout));
+              if(layout.top!==2||layout.tiles!==4||layout.features!==3||layout.bottom!==5) throw new Error('Composition mobile incorrecte : '+JSON.stringify(layout));
+              await mobile.screenshot({path:'test-results/mobile.png',fullPage:true});
+              if(errors.length) throw new Error('Erreurs JavaScript : '+errors.join('; '));
+              console.log(JSON.stringify({edition:'16 décembre 2026 · n°8',home:'HTTP 200',images:imgs.length,logo,crest,internalAnchors:anchors.length,pdfBytes:bytes.length,pdfContentType:ctype,archive:'HTTP 200',reference:'HTTP 200',mobile:layout,jsErrors:errors},null,2));
+              await browser.close();
+              process.exit(0);
+            }catch(e){
+              last=e;
+              await browser.close().catch(()=>{});
+              console.log('Tentative '+attempt+'/18 : '+e.message);
+              await new Promise(r=>setTimeout(r,10000));
+            }
           }
           throw last;
           EOF
-      - name: Publier les captures de contrôle
+      - name: Conserver les captures de contrôle
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: controle-visuel-canard-2026-12-14
+          name: controle-visuel-canard-16-decembre
           path: test-results/
           if-no-files-found: warn
