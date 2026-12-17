@@ -1,5 +1,9 @@
 name: Vérifier la publication du Canard
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/verify-publication.yml"
   workflow_run:
     workflows: ["Générer le PDF du Canard d'Olive"]
     types: [completed]
@@ -44,10 +48,13 @@ jobs:
               page.on('pageerror',e=>errors.push(e.message));
               const response=await page.goto(base+'?check='+Date.now(),{waitUntil:'networkidle',timeout:30000});
               if(!response?.ok()) throw new Error('Accueil HTTP '+response?.status());
-              if(!/mercredi 16 décembre 2026/i.test(await page.title())) throw new Error('Titre/date de l’édition incorrects');
-              await page.getByText('N° 8 · Mercredi 16 décembre 2026',{exact:true}).waitFor({state:'visible',timeout:10000});
-              await page.getByRole('heading',{name:/Nîmes : titres-restaurant, ferme-école et cours d’école au conseil municipal/}).waitFor({state:'visible',timeout:10000});
-              for(const id of ['france','nimes','nimes-justice','circulation','europe','international','economie','culture','taurine','decouverte','meteo','horoscope']){
+              const expectedDate=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Paris'}).format(new Date()).toLocaleLowerCase('fr-FR');
+              if(!(await page.title()).toLocaleLowerCase('fr-FR').includes(expectedDate)) throw new Error('Titre/date incorrects : '+await page.title()+' ; attendu '+expectedDate);
+              const meta=await page.locator('.meta span').innerText();
+              if(!meta.toLocaleLowerCase('fr-FR').includes(expectedDate)) throw new Error('Date de manchette incorrecte : '+meta);
+              const lead=await page.locator('.lead h2').innerText();
+              if(lead.trim().length<12) throw new Error('Manchette principale absente');
+              for(const id of ['france','nimes','nimes-creche','nimes-justice','circulation','europe','international','economie','culture','taurine','decouverte','regard','meteo','horoscope']){
                 if(await page.locator('#'+id).count()!==1) throw new Error('Article absent ou identifiant dupliqué : '+id);
               }
               const anchors=await page.locator('a[href^="#"]').evaluateAll(as=>as.map(a=>a.getAttribute('href')).filter(h=>h && h.length>1));
@@ -74,7 +81,10 @@ jobs:
               const ctype=pdf.headers()['content-type']||'';
               const bytes=await pdf.body();
               if(!ctype.includes('pdf')||bytes.subarray(0,5).toString()!=='%PDF-') throw new Error('Le fichier servi n’est pas un PDF valide : '+ctype);
-              const archive=await page.request.get(base+'archives/2026-12-15.html');
+              const localDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+              const previous=new Date(localDate+'T12:00:00Z'); previous.setUTCDate(previous.getUTCDate()-1);
+              const previousIso=previous.toISOString().slice(0,10);
+              const archive=await page.request.get(base+'archives/'+previousIso+'.html');
               const reference=await page.request.get(base+'archives/2026-12-11.html');
               if(!archive.ok()||!reference.ok()) throw new Error('Archive précédente ou référence du 11 décembre inaccessible');
               await page.screenshot({path:'test-results/desktop.png',fullPage:true});
@@ -89,7 +99,7 @@ jobs:
               if(layout.top!==2||layout.tiles!==4||layout.features!==3||layout.bottom!==5) throw new Error('Composition mobile incorrecte : '+JSON.stringify(layout));
               await mobile.screenshot({path:'test-results/mobile.png',fullPage:true});
               if(errors.length) throw new Error('Erreurs JavaScript : '+errors.join('; '));
-              console.log(JSON.stringify({edition:'16 décembre 2026 · n°8',home:'HTTP 200',images:imgs.length,logo,crest,internalAnchors:anchors.length,pdfBytes:bytes.length,pdfContentType:ctype,archive:'HTTP 200',reference:'HTTP 200',mobile:layout,jsErrors:errors},null,2));
+              console.log(JSON.stringify({edition:expectedDate,home:'HTTP 200',images:imgs.length,logo,crest,internalAnchors:anchors.length,pdfBytes:bytes.length,pdfContentType:ctype,archive:'HTTP 200',reference:'HTTP 200',mobile:layout,jsErrors:errors},null,2));
               await browser.close();
               process.exit(0);
             }catch(e){
