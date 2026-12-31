@@ -54,7 +54,7 @@ jobs:
               if(!meta.toLocaleLowerCase('fr-FR').includes(expectedDate)) throw new Error('Date de manchette incorrecte : '+meta);
               const lead=await page.locator('.lead h2').innerText();
               if(lead.trim().length<12) throw new Error('Manchette principale absente');
-              for(const id of ['france','nimes','europe','international','economie','culture','taurine','decouverte','regard','meteo','horoscope']){
+              for(const id of ['une','edition','nimes','gard','france','europe','international','taurine','decouverte','regard','meteo','horoscope']){
                 if(await page.locator('#'+id).count()!==1) throw new Error('Article absent ou identifiant dupliqué : '+id);
               }
               const anchors=await page.locator('a[href^="#"]').evaluateAll(as=>as.map(a=>a.getAttribute('href')).filter(h=>h && h.length>1));
@@ -74,7 +74,7 @@ jobs:
               const logo=imgs.find(x=>x.src.includes('logo-canard-hd.jpg'));
               const crest=imgs.find(x=>x.src.includes('blason-nimes-valide.jpg'));
               if(!logo||!crest) throw new Error('Logo HD ou blason validé absent');
-              const pdfLink=page.locator('a[href="./pdf/edition-du-jour.pdf"]');
+              const pdfLink=page.locator('a[href^="./pdf/edition-du-jour.pdf"]');
               if(await pdfLink.count()===0) throw new Error('Lien PDF absent de la page');
               const pdf=await page.request.get(base+'pdf/edition-du-jour.pdf?check='+Date.now(),{timeout:30000});
               if(!pdf.ok()) throw new Error('PDF HTTP '+pdf.status());
@@ -99,7 +99,7 @@ jobs:
               if(layout.top!==2||layout.tiles!==4||layout.features!==3||layout.bottom!==5) throw new Error('Composition mobile incorrecte : '+JSON.stringify(layout));
               await mobile.screenshot({path:'test-results/mobile.png',fullPage:true});
               if(errors.length) throw new Error('Erreurs JavaScript : '+errors.join('; '));
-              await import('node:fs').then(fs=>fs.writeFileSync('test-results/edition-du-jour.pdf',bytes);fs.writeFileSync('test-results/expected-date.txt',expectedDate));
+              const fs=await import('node:fs'); fs.writeFileSync('test-results/edition-du-jour.pdf',bytes); fs.writeFileSync('test-results/expected-date.txt',expectedDate);
               console.log(JSON.stringify({edition:expectedDate,home:'HTTP 200',images:imgs.length,logo,crest,internalAnchors:anchors.length,pdfBytes:bytes.length,pdfContentType:ctype,archive:'HTTP 200',reference:'HTTP 200',mobile:layout,jsErrors:errors},null,2));
               await browser.close();
               process.exit(0);
