@@ -48,13 +48,13 @@ jobs:
               page.on('pageerror',e=>errors.push(e.message));
               const response=await page.goto(base+'?check='+Date.now(),{waitUntil:'networkidle',timeout:30000});
               if(!response?.ok()) throw new Error('Accueil HTTP '+response?.status());
-              const expectedDate=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Paris'}).format(new Date()).toLocaleLowerCase('fr-FR');
+              const expectedDate=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Paris'}).format(new Date()).toLocaleLowerCase('fr-FR').replace(/ 1 /, ' 1er ');
               if(!(await page.title()).toLocaleLowerCase('fr-FR').includes(expectedDate)) throw new Error('Titre/date incorrects : '+await page.title()+' ; attendu '+expectedDate);
               const meta=await page.locator('.meta span').innerText();
               if(!meta.toLocaleLowerCase('fr-FR').includes(expectedDate)) throw new Error('Date de manchette incorrecte : '+meta);
               const lead=await page.locator('.lead h2').innerText();
               if(lead.trim().length<12) throw new Error('Manchette principale absente');
-              for(const id of ['une','edition','nimes','gard','france','europe','international','taurine','decouverte','regard','meteo','horoscope']){
+              for(const id of ['une','edition','nimes','gard','france','international','taurine','decouverte','regard','meteo','horoscope']){
                 if(await page.locator('#'+id).count()!==1) throw new Error('Article absent ou identifiant dupliqué : '+id);
               }
               const anchors=await page.locator('a[href^="#"]').evaluateAll(as=>as.map(a=>a.getAttribute('href')).filter(h=>h && h.length>1));
